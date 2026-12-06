@@ -1,0 +1,3 @@
+# /etc/sudoers.d/epiano-halt —— halt 安全关机与相关 systemctl 操作免密
+# 安装：sudo cp sudoers-epiano-halt /etc/sudoers.d/epiano-halt && sudo chmod 440 /etc/sudoers.d/epiano-halt
+epiano-sim ALL=(ALL) NOPASSWD: /usr/local/bin/halt, /sbin/shutdown, /usr/bin/systemctl

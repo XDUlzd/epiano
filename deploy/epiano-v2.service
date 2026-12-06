@@ -1,0 +1,20 @@
+# /etc/systemd/system/epiano-v2.service —— 实时调优版（SCHED_FIFO 90 + 内存锁定 + CPU3 亲和）
+# 需内核启动参数 isolcpus=3 预留渲染核（/boot/firmware/cmdline.txt）
+[Unit]
+Description=ePiano v2 (RT scheduling + CPU pinning + isolcpus)
+After=sound.target
+
+[Service]
+WorkingDirectory=/home/epiano-sim/epiano
+ExecStart=/home/epiano-sim/epiano/epiano
+Restart=always
+RestartSec=2
+LimitRTPRIO=95
+LimitMEMLOCK=infinity
+CPUSchedulingPolicy=fifo
+CPUSchedulingPriority=90
+CPUAffinity=3
+Environment=EPINO_RENDER_CORE=3
+
+[Install]
+WantedBy=multi-user.target

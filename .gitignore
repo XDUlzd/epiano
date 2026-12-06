@@ -1,0 +1,29 @@
+# 编译产物与日志
+*.exe
+*.o
+*.log
+epiano_status.json
+__pycache__/
+*.pyc
+
+# 音频数据文件（曲库不入库，运行时自备）
+*.raw
+*.wav
+*.flac
+*.mp3
+music/
+
+# Android 工程生成物
+android/app/build/
+android/build/
+android/.gradle/
+android/.idea/
+android/.kotlin/
+android/local.properties
+
+# 编辑器与系统杂项
+.DS_Store
+Thumbs.db
+*.bak
+*.good-*
+~$*

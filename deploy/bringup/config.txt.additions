@@ -1,0 +1,22 @@
+# config.txt 追加内容 —— 电子琴实物 bring-up
+# 用法：将以下内容追加到树莓派 /boot/firmware/config.txt（Bookworm）
+# 或 /boot/config.txt（旧版 Bullseye），重启生效。
+# 每次只启用一个阶段，确认前一阶段正常再放开下一个（见 01_bringup.md）。
+
+# ---- 阶段 2：I2C（OLED 状态屏）----
+dtparam=i2c_arm=on
+
+# ---- 阶段 3：I2S 音频（PCM5102，接 GPIO18/19/21）----
+dtoverlay=hifiberry-dac
+# 关闭板载 PWM 声卡，避免 "default" 设备指向板载口
+dtparam=audio=off
+
+# ---- 阶段 6（可选）：实时性提升 ----
+# 音频线程 SCHED_FIFO 由 systemd 用户级配置（见 01_bringup.md 第 6 步），
+# config.txt 无需额外配置；如需隔离 CPU3 可加：
+# isolcpus=3
+
+# ---- 提醒 ----
+# 1. 改动后必须 reboot 才生效
+# 2. 验证：aplay -l 应出现 sndrpihifiberry；i2cdetect -y 1 应看到 OLED 地址 0x3C
+# 3. 若无声：检查 PCM5102 的 SCK 是否接地、功放供电、以及本文件是否追加成功

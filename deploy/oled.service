@@ -1,0 +1,14 @@
+# /etc/systemd/system/oled.service —— OLED 状态显示边车进程（依赖 epiano.service）
+# 前置：sudo apt install -y python3-luma.oled
+[Unit]
+Description=ePiano OLED status display
+After=epiano.service
+
+[Service]
+ExecStart=/usr/bin/python3 /home/epiano-sim/epiano/oled_daemon.py
+Restart=always
+RestartSec=3
+User=epiano-sim
+
+[Install]
+WantedBy=multi-user.target

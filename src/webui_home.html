@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ePiano · 主页</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{min-height:100%}
+:root{
+  --panel:#1a1c22; --line:rgba(255,255,255,.07);
+  --txt:#e6e8ec; --sub:#8f959e; --dim:#5f6570;
+  --green:#31c27c; --green2:#3ddc93; --green-dim:rgba(49,194,124,.14);
+}
+body{
+  font-family:"Segoe UI",system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  color:var(--txt);
+  background:radial-gradient(1100px 600px at 20% -10%,rgba(49,194,124,.10),transparent 60%),             radial-gradient(900px 500px at 90% 110%,rgba(49,194,124,.06),transparent 60%),             #121317;
+  min-height:100vh; display:flex; align-items:center; justify-content:center;
+  padding:26px 14px; overflow-x:hidden;
+  user-select:none; -webkit-user-select:none;
+}
+.stage{width:100%;max-width:640px;animation:fadein .5s ease}
+@keyframes fadein{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.card{
+  background:rgba(16,19,26,.68);
+  backdrop-filter:blur(14px) saturate(1.1); -webkit-backdrop-filter:blur(14px) saturate(1.1);
+  border:1px solid rgba(255,255,255,.09); border-radius:22px;
+  box-shadow:0 24px 70px rgba(30,50,40,.30), inset 0 1px 0 rgba(255,255,255,.06);
+  padding:38px 36px 30px;
+}
+.brand{display:flex;align-items:center;gap:14px;margin-bottom:10px}
+.logo{
+  width:46px;height:46px;border-radius:13px;flex:none;
+  background:linear-gradient(135deg,#31c27c,#1fa465);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 6px 18px rgba(49,194,124,.35);
+}
+.logo svg{width:24px;height:24px;fill:#fff}
+h1{font-size:25px;letter-spacing:2px;font-weight:700}
+.sub{margin-top:3px;font-size:10px;color:var(--dim);letter-spacing:2.6px}
+.desc{margin:12px 0 28px;font-size:12.5px;color:var(--sub);letter-spacing:.6px;line-height:1.7}
+.tiles{display:flex;flex-direction:column;gap:16px}
+.tile{
+  display:flex;align-items:center;gap:18px;padding:20px 22px;
+  border-radius:14px;cursor:pointer;text-decoration:none;color:var(--txt);
+  background:rgba(255,255,255,.055);border:1px solid var(--line);
+  transition:all .22s ease;
+}
+.tile:hover{transform:translateY(-3px);border-color:rgba(49,194,124,.45);box-shadow:0 12px 32px rgba(0,0,0,.35)}
+.tile:active{transform:translateY(0)}
+.tile .icon{
+  width:50px;height:50px;border-radius:12px;flex:none;
+  display:flex;align-items:center;justify-content:center;
+}
+.tile .icon svg{width:24px;height:24px;fill:#fff}
+.tile.piano .icon{background:linear-gradient(135deg,#e8a33d,#d08a25);box-shadow:0 4px 12px rgba(232,163,61,.3)}
+.tile.player .icon{background:linear-gradient(135deg,#31c27c,#1fa465);box-shadow:0 4px 12px rgba(49,194,124,.3)}
+.tile .txt{flex:1}
+.tile .ttl{display:block;font-size:16px;font-weight:600;letter-spacing:1px;margin-bottom:4px}
+.tile .dsc{display:block;font-size:11.5px;color:var(--sub);letter-spacing:.4px;line-height:1.5}
+.tile .arrow{font-size:20px;color:var(--dim);transition:all .22s}
+.tile:hover .arrow{color:var(--green);transform:translateX(4px)}
+.footer{margin-top:26px;text-align:center;font-size:10px;color:var(--dim);letter-spacing:1.8px;opacity:.6}
+@media(max-width:560px){
+  .card{padding:24px 18px}
+  .tile{padding:16px 14px}
+}
+/* ===== 声音输出 / 蓝牙设备面板（三页共用） ===== */
+.out-btn{appearance:none;border:1px solid var(--line);background:var(--panel);color:var(--txt);
+  cursor:pointer;font-family:inherit;font-size:12px;line-height:1;height:28px;padding:0 11px;border-radius:14px;
+  white-space:nowrap;display:inline-flex;align-items:center;gap:5px;transition:all .15s;}
+.out-btn:hover{border-color:var(--green);color:var(--green)}
+.out-btn.btb{background:var(--green-dim);border-color:var(--green);color:var(--green);font-weight:600}
+#btnOut svg{width:14px;height:14px;flex:none;fill:currentColor}
+.outpop{position:fixed;z-index:70;display:none;width:340px;max-width:calc(100vw - 24px);
+  max-height:calc(100vh - 24px);overflow:auto;box-sizing:border-box;padding:14px;
+  background:var(--panel);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 34px rgba(0,0,0,.22);
+  font-size:12px;line-height:1.4;color:var(--txt);text-align:left;user-select:none;}
+.outpop.show{display:block}
+.outttl{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:10px}
+.outx{color:var(--sub);text-decoration:none;font-size:13px;padding:0 4px;cursor:pointer}
+.outopts{display:flex;gap:8px;margin-bottom:8px}
+.outopt{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:46px;
+  border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--sub);
+  font-family:inherit;cursor:pointer;transition:all .15s;}
+.outopt b{font-size:12.5px;font-weight:600}.outopt small{font-size:10px;font-weight:400}
+.outopt:hover{border-color:var(--green)}
+.outopt.sel{background:var(--green-dim);border-color:var(--green);color:var(--green)}
+.outst{font-size:11.5px;color:var(--sub);line-height:1.5;margin-bottom:8px;word-break:break-all}
+.outst.err{color:#e57373}
+.outsec{display:flex;align-items:center;justify-content:space-between;margin:8px 0 4px;color:var(--sub);font-size:11.5px}
+.outscan{appearance:none;border:1px solid var(--line);background:transparent;color:var(--green);
+  font-family:inherit;font-size:11.5px;border-radius:10px;height:26px;padding:0 10px;cursor:pointer}
+.outscan:disabled{opacity:.5;cursor:default}
+.outdev{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:9px}
+.outdev:hover{background:rgba(128,128,128,.10)}
+.outdot{width:8px;height:8px;border-radius:50%;flex:none;background:var(--dim)}
+.outdot.on{background:var(--green);box-shadow:0 0 0 3px var(--green-dim)}
+.outnm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.outtg{font-size:10.5px;color:var(--sub);white-space:nowrap}
+.outact{appearance:none;border:1px solid var(--line);background:transparent;color:var(--txt);
+  font-family:inherit;font-size:11px;border-radius:8px;height:24px;padding:0 8px;cursor:pointer;white-space:nowrap}
+.outact.pri{background:var(--green);border-color:var(--green);color:#fff}
+.outact:disabled{opacity:.5;cursor:default}
+.outmore{font-size:11px;color:var(--dim);cursor:pointer;margin-top:4px}
+.outempty{color:var(--dim);font-size:11.5px;padding:8px}
+.outhint{font-size:10.5px;color:var(--dim);margin-top:10px;line-height:1.5}
+@media(max-width:760px){.out-btn .out-txt{display:none}.out-btn{padding:0;width:28px;justify-content:center}}
+</style>
+</head>
+<body>
+<canvas id="bgpoem" style="position:fixed;inset:0;z-index:0"></canvas>
+<div class="stage" style="position:relative;z-index:1">
+<div class="card">
+  <div class="brand">
+    <span class="logo"><svg viewBox="0 0 24 24"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/></svg></span>
+    <div><h1>ePiano</h1>
+    <div class="sub">RASPBERRY PI · EMBEDDED LINUX · REAL-TIME SYNTH</div></div>
+    <button class="out-btn" id="btnOut" style="margin-left:auto" title="声音输出"><span class="out-txt">音箱</span></button>
+  </div>
+  <div class="desc">树莓派嵌入式实时多音色电子琴 &amp; 无损音乐播放系统</div>
+  <div class="tiles">
+    <a class="tile piano" href="/piano">
+      <span class="icon"><svg viewBox="0 0 24 24"><path d="M9 18V5h12v13H9zm-6 0v-6h4v6H3zm2-4v2H5v-2H5z"/></svg></span>
+      <span class="txt">
+        <span class="ttl">电子琴演奏</span>
+        <span class="dsc">25 键实时多音色合成 · 示范曲 · 虚拟频谱</span>
+      </span>
+      <span class="arrow">›</span>
+    </a>
+    <a class="tile player" href="/player">
+      <span class="icon"><svg viewBox="0 0 24 24"><path d="M20 4H4v13h3v3l4-3h9V4zm-7 7h-2v-2h2v2zm-4 0H7v-2h2v2zm10 0h-2v-2h2v2z"/></svg></span>
+      <span class="txt">
+        <span class="ttl">音乐播放器</span>
+        <span class="dsc">FLAC 无损音乐库 · 播放列表 · 高保真回放</span>
+      </span>
+      <span class="arrow">›</span>
+    </a>
+  </div>
+  <div class="footer">RASPBERRY PI 3B+ · PCM5102 I2S DAC · 44.1kHz</div>
+</div>
+</div>
+<div class="outpop" id="outpop"></div>
+<script>
+/* ===== 声音输出 / 蓝牙设备面板（三页共用） ===== */
+var OUT={open:false,scanning:false,busy:false,msg:'',msgErr:false,data:null,more:false,timer:0,last:null,bound:false};
+function outEl(id){return document.getElementById(id);}
+function outEsc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\x22/g,'&quot;');}
+var OUT_ISPK='<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4.03v8.05A4.5 4.5 0 0 0 16.5 12zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>';
+var OUT_IBT='<svg viewBox="0 0 24 24"><path d="M4 14v-1a8 8 0 0 1 16 0v1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="3" y="13" width="4" height="7" rx="1.8"/><rect x="17" y="13" width="4" height="7" rx="1.8"/></svg>';
+function outSync(s){
+  if(typeof s.out==='undefined')return;
+  var bt=(s.out==='bt');if(OUT.last===bt)return;OUT.last=bt;
+  var b=outEl('btnOut');if(!b)return;
+  b.innerHTML=(bt?OUT_IBT:OUT_ISPK)+'<span class="out-txt">'+(bt?'蓝牙':'音箱')+'</span>';
+  b.classList.toggle('btb',bt);
+  b.title=bt?'声音输出：蓝牙耳机':'声音输出：音箱';}
+function outPlace(){
+  var b=outEl('btnOut'),p=outEl('outpop');if(!b||!p)return;
+  var r=b.getBoundingClientRect(),down=(r.top+r.height/2)<(window.innerHeight*0.55);
+  p.style.left=p.style.top=p.style.bottom='';
+  if(down)p.style.top=(r.bottom+8)+'px';else p.style.bottom=(window.innerHeight-r.top+8)+'px';
+  var w=p.offsetWidth,l=r.right-w;if(l<8)l=8;if(l+w>window.innerWidth-8)l=window.innerWidth-8-w;
+  p.style.left=l+'px';}
+function outClose(){OUT.open=false;clearTimeout(OUT.timer);var p=outEl('outpop');if(p)p.classList.remove('show');}
+function outToggle(){
+  var p=outEl('outpop');if(!p)return;
+  if(OUT.open){outClose();return;}
+  OUT.open=true;OUT.msg='';p.classList.add('show');outPlace();outLoad();}
+function outLoad(){
+  clearTimeout(OUT.timer);
+  fetch('/api/bt?do=list',{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){
+    OUT.data=d;OUT.scanning=!!d.scanning;outRender();}).catch(function(){OUT.data=null;outRender();});
+  if(OUT.open)OUT.timer=setTimeout(outLoad,OUT.scanning?2000:5000);}
+function outDis(){return OUT.busy?' disabled':'';}
+function outBtn(act,mac,cls,txt){
+  return '<button class="outact '+cls+'" data-act="'+act+'" data-mac="'+mac+'"'+outDis()+'>'+txt+'</button>';}
+function outRow(x,tag,acts){
+  return '<div class="outdev"><span class="outdot'+(x.connected?' on':'')+'"></span>    <span class="outnm" title="'+outEsc(x.name)+'">'+outEsc(x.name)+'</span><span class="outtg">'+tag+'</span>'+acts+'</div>';}
+function outRender(){
+  var p=outEl('outpop');if(!p)return;var d=OUT.data,h='';
+  h+='<div class="outttl">声音输出<a class="outx" data-act="close">✕</a></div>';
+  h+='<div class="outopts">'   +'<button class="outopt'+((!d||d.sel===0)?' sel':'')+'" data-act="pick0"'+outDis()+'><b>音箱</b><small>USB 声卡</small></button>'   +'<button class="outopt'+((d&&d.sel===1)?' sel':'')+'" data-act="pick1"'+outDis()+'><b>蓝牙耳机</b><small>连上后自动使用</small></button>'  +'</div>';
+  var st='';
+  if(!d){st='无法读取树莓派的蓝牙状态';}
+  else{st=(d.cur==='bt')?('正在使用：蓝牙耳机'+(d.cur_name?(' · '+d.cur_name):'')):'正在使用：音箱（USB 声卡）';
+    if(d.sel===1&&d.cur!=='bt')st+='；耳机未连接，连上后自动切换';
+    if(d.sel===0&&d.bt>0&&d.cur!=='bt')st+='；耳机已连接，点“蓝牙耳机”切换';
+    if(d.sel===0&&d.cur==='bt')st+='；音箱设备暂时打不开';}
+  h+='<div class="outst">'+outEsc(st)+'</div>';
+  if(d){
+    var con=[],pc=[],np=[],oth=[],i,x;
+    for(i=0;i<d.devices.length;i++){x=d.devices[i];
+      if(!x.audio)oth.push(x);else if(x.connected)con.push(x);else if(x.paired)pc.push(x);else np.push(x);}
+    h+='<div class="outsec"><span>蓝牙设备'+(OUT.scanning?'（正在扫描…）':'')+'</span>'     +'<button class="outscan" data-act="scan"'+((OUT.scanning||OUT.busy)?' disabled':'')+'>'+(OUT.scanning?'扫描中…':'扫描设备')+'</button></div>';
+    if(OUT.busy)h+='<div class="outempty">正在配对 / 连接，可能需要几秒…</div>';
+    for(i=0;i<con.length;i++)h+=outRow(con[i],'已连接',outBtn('disconnect',con[i].mac,'','断开')+outBtn('remove',con[i].mac,'','忘记'));
+    for(i=0;i<pc.length;i++)h+=outRow(pc[i],'已配对',outBtn('connect',pc[i].mac,'pri','连接')+outBtn('remove',pc[i].mac,'','忘记'));
+    for(i=0;i<np.length;i++)h+=outRow(np[i],'未配对',outBtn('pair',np[i].mac,'pri','配对并连接'));
+    if(!con.length&&!pc.length&&!np.length)h+='<div class="outempty">'+(OUT.scanning?'正在搜索附近的蓝牙音频设备…':'还没有可用的蓝牙音频设备：让耳机进入配对模式后点“扫描设备”')+'</div>';
+    if(oth.length){
+      h+='<div class="outmore" data-act="more">'+(OUT.more?'▾':'▸')+' 其它设备（'+oth.length+'，非音频）</div>';
+      if(OUT.more)for(i=0;i<oth.length;i++)h+=outRow(oth[i],'非音频',outBtn('remove',oth[i].mac,'','移除'));}}
+  if(OUT.msg)h+='<div class="outst'+(OUT.msgErr?' err':'')+'">'+outEsc(OUT.msg)+'</div>';
+  h+='<div class="outhint">耳机连上后自动切换到耳机，断开后自动回到音箱。配对时请让耳机处于配对模式（指示灯快闪）。</div>';
+  p.innerHTML=h;outPlace();}
+function outPick(bt){
+  OUT.msg='';OUT.msgErr=false;
+  if(bt&&(!OUT.data||!OUT.data.bt)){OUT.msgErr=true;OUT.msg='没有已连接的蓝牙耳机：请在下面扫描并选择设备';if(!OUT.scanning)outScan();outRender();return;}
+  fetch('/api/audio-out?dev='+(bt?'bt':'usb'),{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){
+    if(!d.ok){OUT.msgErr=true;OUT.msg=d.err||'切换失败';outRender();}outLoad();})  .catch(function(){OUT.msgErr=true;OUT.msg='切换失败：树莓派未响应';outRender();});}
+function outScan(){
+  OUT.msg='';OUT.msgErr=false;OUT.scanning=true;outRender();
+  fetch('/api/bt?do=scan',{cache:'no-store'}).then(function(){outLoad();})  .catch(function(){OUT.scanning=false;OUT.msgErr=true;OUT.msg='扫描失败：树莓派未响应';outRender();});}
+function outCmd(act,mac){
+  if(OUT.busy)return;OUT.busy=true;OUT.msg='';outRender();
+  fetch('/api/bt?do='+act+'&mac='+encodeURIComponent(mac),{cache:'no-store'}).then(function(r){return r.json();})  .then(function(d){OUT.busy=false;OUT.msgErr=!d.ok;OUT.msg=d.ok?(d.msg||'操作成功'):(d.err||'操作失败');outLoad();})  .catch(function(){OUT.busy=false;OUT.msgErr=true;OUT.msg='操作失败：树莓派未响应';outRender();});}
+(function(){
+  var b=outEl('btnOut'),p=outEl('outpop');if(!b||!p)return;
+  b.addEventListener('click',function(e){e.stopPropagation();outToggle();});
+  outSync({out:'usb'});
+  fetch('/api/status',{cache:'no-store'}).then(function(r){return r.json();}).then(outSync).catch(function(){});
+  p.addEventListener('click',function(e){var t=e.target.closest('[data-act]');if(!t)return;
+    var a=t.getAttribute('data-act'),mac=t.getAttribute('data-mac')||'';
+    if(OUT.busy&&a!=='close'&&a!=='more')return;
+    if(a==='close')outClose();else if(a==='more'){OUT.more=!OUT.more;outRender();}
+    else if(a==='scan')outScan();else if(a==='pick0'||a==='pick1')outPick(a==='pick1'?1:0);else outCmd(a,mac);});
+  document.addEventListener('pointerdown',function(e){
+    if(!OUT.open)return;if(!p.contains(e.target)&&!b.contains(e.target))outClose();});
+  window.addEventListener('resize',function(){if(OUT.open)outPlace();});
+})();
+setInterval(function(){fetch('/api/status',{cache:'no-store'}).then(function(r){return r.json();}).then(outSync).catch(function(){});},4000);
+/* ===== 诗意背景：春山晨韵（丰富线条精简版） ===== */
+var bg=document.getElementById('bgpoem'),bctx=bg.getContext('2d');
+var bw_=0,bh_=0;
+function resizeBg(){
+  var d=window.devicePixelRatio||1;
+  bw_=window.innerWidth; bh_=window.innerHeight;
+  bg.width=bw_*d; bg.height=bh_*d;
+  bctx.setTransform(d,0,0,d,0,0);
+}
+window.addEventListener('resize',resizeBg); resizeBg();
+var petals=[];
+for(var pi=0;pi<14;pi++){
+  petals.push({x:Math.random()*bw_, y:Math.random()*bh_,    s:3.2+Math.random()*3.6, sp:.22+Math.random()*.4,    sw:18+Math.random()*30, ph:Math.random()*6.28,    rot:Math.random()*6.28, rs:(Math.random()-.5)*.018});
+}
+var clouds=[];
+for(var ci=0;ci<3;ci++){
+  clouds.push({x:Math.random()*bw_, y:40+Math.random()*110,    s:.6+Math.random()*.9, sp:.04+Math.random()*.06});
+}
+var MTS=[  {b:.52, a:.055, k:.0046, sp:.0014, fill:'rgba(150,184,168,.30)', line:'rgba(210,228,216,.45)'},  {b:.60, a:.075, k:.0060, sp:.0025, fill:'rgba(126,163,143,.38)', line:'rgba(200,224,206,.40)'},  {b:.68, a:.095, k:.0076, sp:.0039, fill:'rgba(100,148,124,.46)', line:'rgba(186,216,196,.38)'},  {b:.77, a:.115, k:.0094, sp:.0055, fill:'rgba(74,126,100,.54)', line:'rgba(172,206,182,.36)'},  {b:.86, a:.125, k:.0112, sp:.0074, fill:'rgba(52,106,82,.62)',  line:'rgba(158,196,172,.34)'}
+];
+function ridgeY(x, m, ph){
+  var base = Math.sin(x*m.k+ph)*.42           + Math.sin(x*m.k*2.3+ph*1.3)*.22           + Math.sin(x*m.k*4.1+ph*2.1)*.12           + Math.sin(x*m.k*.47+ph*.5)*.55;
+  var ridg = 1-Math.abs(Math.sin(x*m.k*1.35+ph*.8));
+  return m.b*bh_ - (base*.62 + ridg*.42) * m.a*bh_;
+}
+function drawMountain(m, ph){
+  var pts=[];
+  for(var x=0;x<=bw_+8;x+=6) pts.push([x, ridgeY(x,m,ph)]);
+  bctx.fillStyle=m.fill;
+  bctx.beginPath();
+  bctx.moveTo(pts[0][0],pts[0][1]);
+  for(var i=1;i<pts.length;i++) bctx.lineTo(pts[i][0],pts[i][1]);
+  bctx.lineTo(bw_+8,bh_); bctx.lineTo(-8,bh_); bctx.closePath();
+  bctx.fill();
+  bctx.strokeStyle=m.line;
+  bctx.lineWidth=1;
+  bctx.beginPath();
+  bctx.moveTo(pts[0][0],pts[0][1]);
+  for(var j=1;j<pts.length;j++) bctx.lineTo(pts[j][0],pts[j][1]);
+  bctx.stroke();
+}
+function drawCloud(x,y,s){
+  bctx.fillStyle='rgba(255,255,255,.6)';
+  bctx.beginPath();
+  bctx.ellipse(x,y,46*s,15*s,0,0,6.29);
+  bctx.ellipse(x-26*s,y+5*s,30*s,11*s,0,0,6.29);
+  bctx.ellipse(x+30*s,y+4*s,32*s,12*s,0,0,6.29);
+  bctx.fill();
+}
+function drawPetal(x,y,s,rot){
+  bctx.save();
+  bctx.translate(x,y); bctx.rotate(rot);
+  bctx.fillStyle='rgba(255,162,188,.80)';
+  bctx.beginPath();
+  bctx.ellipse(0,0,s*1.5,s*.85,0,0,6.29);
+  bctx.fill();
+  bctx.restore();
+}
+function drawPoem(){
+  var w=bw_,h=bh_,t=Date.now();
+  var sky=bctx.createLinearGradient(0,0,0,h);
+  sky.addColorStop(0,'#c9dce9'); sky.addColorStop(.5,'#eee6d6'); sky.addColorStop(1,'#f4e2cf');
+  bctx.fillStyle=sky; bctx.fillRect(0,0,w,h);
+  var sx=w*.78, sy=h*.13, sr=Math.min(w,h)*.36;
+  var sun=bctx.createRadialGradient(sx,sy,0,sx,sy,sr);
+  sun.addColorStop(0,'rgba(255,208,140,.6)'); sun.addColorStop(1,'rgba(255,208,140,0)');
+  bctx.fillStyle=sun; bctx.fillRect(0,0,w,h);
+  for(var ci=0;ci<clouds.length;ci++){
+    var c=clouds[ci];
+    c.x+=c.sp*.5; if(c.x>w+140) c.x=-140;
+    drawCloud(c.x,c.y,c.s);
+  }
+  for(var mi=0;mi<MTS.length;mi++) drawMountain(MTS[mi], t*MTS[mi].sp);
+  var wy=h*.92;
+  var water=bctx.createLinearGradient(0,wy,0,h);
+  water.addColorStop(0,'rgba(142,178,164,.50)');
+  water.addColorStop(1,'rgba(96,140,120,.58)');
+  bctx.fillStyle=water;
+  bctx.fillRect(0,wy,w,h-wy);
+  bctx.strokeStyle='rgba(255,255,255,.32)';
+  bctx.lineWidth=1;
+  for(var li=0;li<5;li++){
+    var ly=wy+7+li*((h-wy-12)/5);
+    var lx=Math.sin(t/1600+li*1.7)*24;
+    var llen=w*(.16+((li*37)%23)/60);
+    var lxx=((li*163)%Math.max(1,w-llen))+lx;
+    bctx.beginPath();
+    bctx.moveTo(lxx,ly);
+    bctx.quadraticCurveTo(lxx+llen/2,ly-2.5,lxx+llen,ly);
+    bctx.stroke();
+  }
+  for(var pi=0;pi<petals.length;pi++){
+    var p=petals[pi];
+    p.y+=p.sp; p.rot+=p.rs;
+    var px=p.x+Math.sin(t/900+p.ph)*p.sw;
+    if(p.y>h+12){ p.y=-12; p.x=Math.random()*w; }
+    if(px<-20||px>w+20){ p.x=Math.random()*w; }
+    drawPetal(px,p.y,p.s,p.rot);
+  }
+}
+setInterval(drawPoem,50);
+</script>
+</body>
+</html>

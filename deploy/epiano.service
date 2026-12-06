@@ -1,0 +1,15 @@
+# /etc/systemd/system/epiano.service —— 实物模式开机自启（基础版）
+# 安装：sudo cp epiano.service /etc/systemd/system/ && sudo systemctl enable --now epiano
+[Unit]
+Description=ePiano (Raspberry Pi, ALSA + Web console)
+After=sound.target
+Wants=sound.target
+
+[Service]
+WorkingDirectory=/home/epiano-sim/epiano
+ExecStart=/home/epiano-sim/epiano/epiano
+Restart=always
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

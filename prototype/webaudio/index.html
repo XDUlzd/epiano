@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>电子琴 · 14 键 · C/D 调</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎹</text></svg>" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-scale="C">
+  <!-- 背景氛围光 -->
+  <div class="glow glow-a"></div>
+  <div class="glow glow-b"></div>
+
+  <div class="stage">
+    <main class="piano-card">
+      <header class="card-header">
+        <div class="title-block">
+          <span class="title-mark"></span>
+          <div>
+            <h1>电子琴</h1>
+            <p class="subtitle">14 KEYS · C / D 调 · WEB AUDIO 清晰音色</p>
+          </div>
+        </div>
+
+        <!-- 调式切换 -->
+        <div class="tuning-switch" role="tablist" aria-label="调式切换">
+          <button type="button" class="tuning-btn active" data-scale="C" role="tab" aria-selected="true">
+            <span class="tuning-name">C 调</span>
+            <span class="tuning-sub">C·D·E·F·G·A·B</span>
+          </button>
+          <button type="button" class="tuning-btn" data-scale="D" role="tab" aria-selected="false">
+            <span class="tuning-name">D 调</span>
+            <span class="tuning-sub">D·E·F#·G·A·B·C#</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- 频谱律动 + 当前音符显示 -->
+      <div class="visualizer-wrap">
+        <canvas id="visualizer"></canvas>
+        <div class="note-readout" id="noteReadout">READY</div>
+      </div>
+
+      <!-- 琴键区（琴键由 JS 按数据生成，共 14 个） -->
+      <section class="piano" aria-label="琴键">
+        <div class="felt"></div>
+        <div class="keyboard" id="keyboard">
+          <div class="keys-area" id="keysArea"></div>
+        </div>
+      </section>
+
+      <footer class="controls">
+        <div class="volume">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4.03v8.05A4.5 4.5 0 0 0 16.5 12zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+          <input type="range" id="volume" min="0" max="100" value="70" aria-label="音量" />
+        </div>
+        <p class="hint">鼠标按住左右滑动可<b>滑奏</b> · 键盘演奏：<b>A S D F G H J K</b>（白键）＋ <b>W E T Y U O</b>（黑键）</p>
+      </footer>
+    </main>
+  </div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

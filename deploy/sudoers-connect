@@ -1,0 +1,3 @@
+# /etc/sudoers.d/connect —— connect 一键联网的免密提权
+# 安装：sudo cp sudoers-connect /etc/sudoers.d/connect && sudo chmod 440 /etc/sudoers.d/connect
+epiano-sim ALL=(root) NOPASSWD: /usr/local/bin/connect

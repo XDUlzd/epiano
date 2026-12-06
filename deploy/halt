@@ -1,0 +1,8 @@
+#!/bin/bash
+# halt —— 安全关机：先停电子琴相关服务，再关机（安装到 /usr/local/bin）
+echo 停止电子琴服务...
+sudo systemctl stop oled.service 2>/dev/null
+sudo systemctl stop epiano.service 2>/dev/null
+sync
+echo 服务已停止，正在关机...
+sudo /sbin/shutdown -h now
